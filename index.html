@@ -29,8 +29,8 @@ main{max-width:1240px;margin:auto;padding:20px 24px 48px;display:grid;gap:20px}
 .seg{display:inline-flex;background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;width:max-content}
 .seg button{border:0;background:none;min-height:40px;padding:0 20px;border-radius:10px;font-weight:600}
 .seg [aria-pressed=true]{background:var(--g);color:#fff}
-.k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.k button{text-align:start;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 20px}
+.k{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.k button{text-align:start;background:#fff;border:2px solid var(--line);border-radius:18px;padding:14px 16px}
 .k [aria-pressed=true]{border-color:var(--g)}
 .k b{display:block;font-size:46px;line-height:1.15;font-weight:800}
 .k span{font-size:18px;font-weight:600}.k small{display:block;font-size:15px;color:var(--mut)}
@@ -128,11 +128,12 @@ const pad=n=>String(n).padStart(2,'0');
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(t);
 const when=t=>{if(!t)return'–';const d=day(t),h=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'}).format(t);return d==D.today?'النهارده '+h:d==day(D.now-864e5)?'امبارح '+h:new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long'}).format(t)};
 const rounds=n=>n==1?'جولة':n==2?'جولتين':n<11?n+' جولات':n+' جولة';
-const MET=[['دخلوا اللينك','أول مرة يفتحوه',1],['ثبّتوا التطبيق','نزّلوه على جهازهم',2],['لعبوا','خلّصوا جولة أو أكتر',3],['ضغطوا احجز حلقة','اتفتح لهم الواتساب',5]];
+const MET=[['دخلوا اللينك','أول مرة يفتحوه',1],['ثبّتوا التطبيق','نزّلوه على جهازهم',2],['لعبوا','خلّصوا جولة أو أكتر',3],['ضغطوا احجز حلقة','اتفتح لهم الواتساب',5],['شاركوا التطبيق','عدد مرات المشاركة',6]];
+const shares=n=>{const f=new Date(D.today+'T12:00Z');f.setUTCDate(f.getUTCDate()-(n-1));const k=n?f.toISOString().slice(0,10):'';return D.days.reduce((a,d)=>String(d[0]).slice(0,10)>=k?a+(+d[6]||0):a,0)};
 const RN=[['النهارده',0,14],['آخر 7 أيام',1,7],['آخر 30 يوم',2,30],['من البداية',3,0]];
 
 function draw(news=[]){
- const s=D.sum[R],f=document.activeElement?.id;
+ const s=[...D.sum[R],shares([1,7,30,0][R])],f=document.activeElement?.id;
  const pct=s[0]?Math.round(s[1]/s[0]*100):0;
  app.innerHTML=`<header><img src="icon-192.png" alt=""><div><h1>متابعة بنك المعلومات</h1><small id="up">آخر تحديث ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).format(D.now)}، وبيتحدّث لوحده كل دقيقة</small></div><span class="sp"></span><button class="hb in" id="ins" ${dip?'':'hidden'}>نزّل الأيقونة على اللاب</button><button class="hb" id="rf">حدّث دلوقتي</button><button class="hb" id="lo">خروج</button></header>
  <main><div id="al" role="status" ${news.length?'':'hidden'}>${news.length?`<span>ضغط حجز جديد: ${news.map(n=>'لاعب رقم '+esc(n)).join('، ')}. راجع الواتساب.</span><button>تمام</button>`:''}</div>
