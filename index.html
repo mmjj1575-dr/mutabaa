@@ -128,7 +128,7 @@ const pad=n=>String(n).padStart(2,'0');
 const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo'}).format(t);
 const when=t=>{if(!t)return'–';const d=day(t),h=new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',hour:'numeric',minute:'2-digit'}).format(t);return d==D.today?'النهارده '+h:d==day(D.now-864e5)?'امبارح '+h:new Intl.DateTimeFormat('ar-EG-u-nu-latn',{timeZone:'Africa/Cairo',day:'numeric',month:'long'}).format(t)};
 const rounds=n=>n==1?'جولة':n==2?'جولتين':n<11?n+' جولات':n+' جولة';
-const MET=[['دخلوا اللينك','أول مرة يفتحوه',1],['ثبّتوا التطبيق','نزّلوه على جهازهم',2],['لعبوا','خلّصوا جولة أو أكتر',3],['ضغطوا احجز حلقة','اتفتح لهم الواتساب',5],['شاركوا التطبيق','عدد مرات المشاركة',6]];
+const MET=[['دخلوا اللينك','أول مرة يفتحوه',1],['ثبّتوا التطبيق','نزّلوه على جهازهم',2],['شاركوا في الأسئلة','خلّصوا جولة أو أكتر',3],['ضغطوا احجز حلقة','اتفتح لهم الواتساب',5],['نشروا التطبيق','عدد مرات النشر',6]];
 const shares=n=>{const f=new Date(D.today+'T12:00Z');f.setUTCDate(f.getUTCDate()-(n-1));const k=n?f.toISOString().slice(0,10):'';return D.days.reduce((a,d)=>String(d[0]).slice(0,10)>=k?a+(+d[6]||0):a,0)};
 const RN=[['النهارده',0,14],['آخر 7 أيام',1,7],['آخر 30 يوم',2,30],['من البداية',3,0]];
 
@@ -136,13 +136,13 @@ function draw(news=[]){
  const s=[...D.sum[R],shares([1,7,30,0][R])],f=document.activeElement?.id;
  const pct=s[0]?Math.round(s[1]/s[0]*100):0;
  app.innerHTML=`<header><img src="icon-192.png" alt=""><div><h1>متابعة بنك المعلومات</h1><small id="up">آخر تحديث ${new Intl.DateTimeFormat('ar-EG-u-nu-latn',{hour:'numeric',minute:'2-digit'}).format(D.now)}، وبيتحدّث لوحده كل دقيقة</small></div><span class="sp"></span><button class="hb in" id="ins" ${dip?'':'hidden'}>نزّل الأيقونة على اللاب</button><button class="hb" id="rf">حدّث دلوقتي</button><button class="hb" id="lo">خروج</button></header>
- <main><div id="al" role="status" ${news.length?'':'hidden'}>${news.length?`<span>ضغط حجز جديد: ${news.map(n=>'لاعب رقم '+esc(n)).join('، ')}. راجع الواتساب.</span><button>تمام</button>`:''}</div>
+ <main><div id="al" role="status" ${news.length?'':'hidden'}>${news.length?`<span>ضغط حجز جديد: ${news.map(n=>'مشارك رقم '+esc(n)).join('، ')}. راجع الواتساب.</span><button>تمام</button>`:''}</div>
  <div class="seg" role="group" aria-label="الفترة">${RN.map((r,i)=>`<button data-r="${i}" aria-pressed="${i==R}">${r[0]}</button>`).join('')}</div>
  <div class="k">${MET.map((m,i)=>`<button data-m="${i}" class="${i==3?'bk':''}" aria-pressed="${i==M}"><span>${m[0]}</span><b>${s[i]}</b><small>${m[1]}</small></button>`).join('')}</div>
  <section><div class="hd"><h2>${MET[M][0]} كل يوم</h2></div><div id="ch"></div></section>
- <section><div class="hd"><h2>اللاعبين</h2><span class="sp"></span><label class="ck"><input type="checkbox" id="on" ${only?'checked':''}>اللي ضغطوا حجز بس</label><input class="f" id="fi" inputmode="numeric" aria-label="ابحث برقم اللاعب" placeholder="ابحث برقم اللاعب" value="${esc(find)}"></div><div class="tb" id="pl"></div></section>
+ <section><div class="hd"><h2>المشاركين</h2><span class="sp"></span><label class="ck"><input type="checkbox" id="on" ${only?'checked':''}>اللي ضغطوا حجز بس</label><input class="f" id="fi" inputmode="numeric" aria-label="ابحث برقم المشارك" placeholder="ابحث برقم المشارك" value="${esc(find)}"></div><div class="tb" id="pl"></div></section>
  <div class="duo"><section><div class="hd"><h2>الأعمار</h2></div>${bars(AGE.slice(1).map((a,i)=>[a,D.players.filter(p=>p[1]==i+1).length]))}</section>
- <section><div class="hd"><h2>التصنيفات الأكتر لعبًا</h2></div>${bars(Object.entries(D.secs).map(([k,v])=>[SEC[k]||k,v]).sort((a,b)=>b[1]-a[1]))}</section>
+ <section><div class="hd"><h2>التصنيفات الأكثر إقبالًا</h2></div>${bars(Object.entries(D.secs).map(([k,v])=>[SEC[k]||k,v]).sort((a,b)=>b[1]-a[1]))}</section>
  <section><div class="hd"><h2>أكتر أسئلة بيغلطوا فيها</h2></div>${D.qs.length?`<ol>${D.qs.slice(0,6).map(q=>`<li>${esc(QT[q[0]]||'سؤال '+q[0])} <span class="mut">(غلط ${q[2]} من ${q[1]})</span></li>`).join('')}</ol>`:'<p class="em">لسه مفيش أخطاء مسجّلة</p>'}</section></div></main>`;
  table();chart();
  document.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{R=+b.dataset.r;draw()});
@@ -154,10 +154,10 @@ function draw(news=[]){
  const a=$('#al button');if(a)a.onclick=()=>$('#al').hidden=true;
  if(f=='fi'){const x=$('#fi');x.focus();x.setSelectionRange(9,9)}
 }
-const bars=l=>{const m=Math.max(...l.map(x=>x[1]),0);return m?l.map(x=>`<div class="r"><span><bdi dir="${/^\d/.test(x[0])?'ltr':'rtl'}">${esc(x[0])}</bdi></span><span><i style="width:${x[1]/m*100}%"></i></span><b>${x[1]}</b></div>`).join(''):'<p class="em">لسه مفيش لعب</p>'};
+const bars=l=>{const m=Math.max(...l.map(x=>x[1]),0);return m?l.map(x=>`<div class="r"><span><bdi dir="${/^\d/.test(x[0])?'ltr':'rtl'}">${esc(x[0])}</bdi></span><span><i style="width:${x[1]/m*100}%"></i></span><b>${x[1]}</b></div>`).join(''):'<p class="em">لسه مفيش مشاركات</p>'};
 function table(){
  const q=find.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,''),l=D.players.filter(p=>(!q||String(p[0])==q)&&(!only||p[7]));
- $('#pl').innerHTML=l.length?`<table><thead><tr>${['اللاعب','السن','ثبّت','آخر دخول','لعب','النتيجة','الجهاز','الحجز'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${l.slice(0,300).map(p=>`<tr class="${p[7]?'b':''}"><td>لاعب ${p[0]}</td><td><bdi dir="${p[1]==5?'rtl':'ltr'}">${AGE[p[1]]||'–'}</bdi></td><td>${p[2]?'نعم':'لأ'}</td><td>${when(p[3])}</td><td>${p[4]?rounds(p[4]):'<span class="mut">لسه</span>'}</td><td>${p[6]?`${p[5]} من ${p[6]}`:'–'}</td><td>${DEV[p[9]]||'–'}</td><td>${p[7]?`<span class="tag">ضغط حجز</span> <span class="mut">${when(p[8])}</span>`:'–'}</td></tr>`).join('')}</tbody></table>${l.length>300?`<p class="em">ظاهر أحدث 300 لاعب من ${l.length}. ابحث بالرقم عشان توصل للباقي.</p>`:''}`:`<p class="em">${D.players.length?'مفيش لاعب بالبحث ده':'لسه محدش بدأ. أول ما حد يثبّت أو يلعب هيظهر هنا.'}</p>`;
+ $('#pl').innerHTML=l.length?`<table><thead><tr>${['المشارك','السن','ثبّت','آخر دخول','الجولات','النتيجة','الجهاز','الحجز'].map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${l.slice(0,300).map(p=>`<tr class="${p[7]?'b':''}"><td>مشارك ${p[0]}</td><td><bdi dir="${p[1]==5?'rtl':'ltr'}">${AGE[p[1]]||'–'}</bdi></td><td>${p[2]?'نعم':'لأ'}</td><td>${when(p[3])}</td><td>${p[4]?rounds(p[4]):'<span class="mut">لسه</span>'}</td><td>${p[6]?`${p[5]} من ${p[6]}`:'–'}</td><td>${DEV[p[9]]||'–'}</td><td>${p[7]?`<span class="tag">ضغط حجز</span> <span class="mut">${when(p[8])}</span>`:'–'}</td></tr>`).join('')}</tbody></table>${l.length>300?`<p class="em">ظاهر أحدث 300 مشارك من ${l.length}. ابحث بالرقم عشان توصل للباقي.</p>`:''}`:`<p class="em">${D.players.length?'مفيش مشارك بالبحث ده':'لسه محدش بدأ. أول ما حد يثبّت أو يجاوب هيظهر هنا.'}</p>`;
 }
 function chart(){
  const el=$('#ch'),W=el.clientWidth,H=190,by=Object.fromEntries(D.days.map(d=>[String(d[0]).slice(0,10),d])),c=MET[M][2];
