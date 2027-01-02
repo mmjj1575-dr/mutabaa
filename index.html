@@ -59,6 +59,8 @@ ol{margin:0;padding:0 22px 0 0;display:grid;gap:8px;font-size:16px}
 .em{color:var(--mut);padding:14px 0}
 #al{background:#fff3cf;border:2px solid var(--gold);border-radius:16px;padding:12px 18px;font-weight:700;display:flex;gap:12px;align-items:center}
 #al button{margin-inline-start:auto;min-height:40px;border:0;background:var(--g);color:#fff;border-radius:10px;padding:0 18px}
+.ps{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:12px;align-items:end}.ps label{font-weight:600;display:grid;gap:4px}.ps .f{width:100%}.ps .go{height:44px;border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:700;padding:0 24px}.ps .go:disabled{opacity:.55}#pr{min-height:28px;margin:8px 0 0;font-weight:600}
+@media(max-width:900px){.ps{grid-template-columns:minmax(0,1fr)}}
 .lg{min-height:100vh;display:grid;place-items:center;background:var(--g);padding:20px}
 .lg form{background:#fff;border-radius:26px;padding:28px;width:100%;max-width:420px;display:grid;gap:14px}
 .lg img{width:110px;height:110px;border-radius:26px;margin:auto}.lg h1{text-align:center}
@@ -85,7 +87,7 @@ const call=async o=>(await fetch(API,{method:'POST',body:JSON.stringify(o)})).js
 let dip=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e;const b=$('#ins');if(b)b.hidden=false});
 addEventListener('appinstalled',()=>{dip=null;const b=$('#ins');if(b)b.hidden=true});
-let D,R=1,M=2,find='',only=false,tm,seen=null;
+let D,R=1,M=2,find='',only=false,pmsg='',pto='',pres='',sure=0,tm,seen=null;
 
 function login(setup,msg=''){
  clearTimeout(tm);
@@ -141,6 +143,9 @@ function draw(news=[]){
  <div class="k">${MET.map((m,i)=>`<button data-m="${i}" class="${i==3?'bk':''}" aria-pressed="${i==M}"><span>${m[0]}</span><b>${s[i]}</b><small>${m[1]}</small></button>`).join('')}</div>
  <section><div class="hd"><h2>${MET[M][0]} كل يوم</h2></div><div id="ch"></div></section>
  <section><div class="hd"><h2>المشاركين</h2><span class="sp"></span><label class="ck"><input type="checkbox" id="on" ${only?'checked':''}>اللي ضغطوا حجز بس</label><input class="f" id="fi" inputmode="numeric" aria-label="ابحث برقم المشارك" placeholder="ابحث برقم المشارك" value="${esc(find)}"></div><div class="tb" id="pl"></div></section>
+ ${D.push?`<section><div class="hd"><h2>الإشعارات</h2><span class="mut">${D.push.on} موافقين على الإشعارات، ودخلوا منها ${D.push.tap} مرة${D.push.last?'، وآخر إشعار '+(D.push.last==D.today?'النهارده':new Intl.DateTimeFormat('ar-EG-u-nu-latn',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(D.push.last+'T12:00Z'))):''}</span></div>
+ <form class="ps" id="ps"><label>رسالة منك لكل الموافقين<input class="f" id="pm" maxlength="140" autocomplete="off" placeholder="مثال: مسابقة اليوم بدأت، ادخل وشارك" value="${esc(pmsg)}"></label><label>لمشارك واحد (اختياري)<input class="f" id="po" inputmode="numeric" autocomplete="off" placeholder="رقمه" value="${esc(pto)}"></label><button class="go">ابعت</button></form><p id="pr" role="status">${esc(pres)}</p></section>`:''}
+ ${D.inv?(t=>`<section><div class="hd"><h2>دعوات الأصحاب</h2><span class="mut">${t[0]?`دخلوا من دعوة أصحابهم: ${t[0]}، وثبّت منهم ${t[1]} على الأقل`:'لسه محدش دخل من رابط دعوة'}</span></div>${D.inv.length?bars(D.inv.slice(0,5).map(x=>['مشارك '+x[0],x[1]])):''}</section>`)([1,2].map(i=>D.inv.reduce((a,x)=>a+x[i],0))):''}
  <div class="duo"><section><div class="hd"><h2>الأعمار</h2></div>${bars(AGE.slice(1).map((a,i)=>[a,D.players.filter(p=>p[1]==i+1).length]))}</section>
  <section><div class="hd"><h2>التصنيفات الأكثر إقبالًا</h2></div>${bars(Object.entries(D.secs).map(([k,v])=>[SEC[k]||k,v]).sort((a,b)=>b[1]-a[1]))}</section>
  <section><div class="hd"><h2>أكتر أسئلة بيغلطوا فيها</h2></div>${D.qs.length?`<ol>${D.qs.slice(0,6).map(q=>`<li>${esc(QT[q[0]]||'سؤال '+q[0])} <span class="mut">(غلط ${q[2]} من ${q[1]})</span></li>`).join('')}</ol>`:'<p class="em">لسه مفيش أخطاء مسجّلة</p>'}</section></div></main>`;
@@ -150,9 +155,25 @@ function draw(news=[]){
  $('#ins').onclick=async()=>{const e=dip;if(!e)return;dip=null;$('#ins').hidden=true;e.prompt();try{await e.userChoice}catch{}};
  $('#rf').onclick=e=>{e.target.textContent='لحظة...';load()};
  $('#lo').onclick=()=>{put(KEY,null);D=null;login()};
+ pushForm();
  $('#fi').oninput=e=>{find=e.target.value;table()};$('#on').onchange=e=>{only=e.target.checked;table()};
  const a=$('#al button');if(a)a.onclick=()=>$('#al').hidden=true;
- if(f=='fi'){const x=$('#fi');x.focus();x.setSelectionRange(9,9)}
+ if(f=='fi'||f=='pm'||f=='po'){const x=$('#'+f);x.focus();x.setSelectionRange(999,999)}
+}
+function pushForm(){
+ const f=$('#ps');if(!f)return;const b=f.querySelector('.go'),say=t=>{pres=t;$('#pr').textContent=t},rst=()=>{sure=0;b.textContent='ابعت'};
+ if(sure)b.textContent='أيوه، ابعت دلوقتي';
+ $('#pm').oninput=e=>{pmsg=e.target.value;rst();say('')};$('#po').oninput=e=>{pto=e.target.value;rst();say('')};
+ f.onsubmit=async e=>{e.preventDefault();const to=pto.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');
+  if(pmsg.trim().length<3)return say('اكتب الرسالة الأول');
+  if(!sure){sure=1;b.textContent='أيوه، ابعت دلوقتي';return say(to?`هتوصل لمشارك رقم ${to} بس. متأكد؟`:`هتوصل لكل الموافقين (${D.push.on}). متأكد؟`)}
+  rst();b.disabled=true;say('جاري الإرسال...');
+  try{const a=await call({a:'push',k:get(KEY),m:pmsg,to:+to||0});
+   if(a.error=='auth'){put(KEY,null);D=null;return login()}
+   if('sent' in a){pmsg='';pto='';pres=a.sent?`اتبعتت لـ ${a.sent} من ${a.of}`:'ما اتبعتتش، جرّب تاني';return load()}
+   say({none:to?'المشارك ده مش موافق على الإشعارات':'لسه محدش وافق على الإشعارات',text:'الرسالة لازم تكون من 3 لـ 140 حرف'}[a.error]||'حصل خطأ، جرّب تاني')
+  }catch{say('مفيش رد. بص على «آخر إشعار» قبل ما تبعت تاني عشان ما تتكررش')}
+  const x=$('#ps .go');if(x)x.disabled=false};
 }
 const bars=l=>{const m=Math.max(...l.map(x=>x[1]),0);return m?l.map(x=>`<div class="r"><span><bdi dir="${/^\d/.test(x[0])?'ltr':'rtl'}">${esc(x[0])}</bdi></span><span><i style="width:${x[1]/m*100}%"></i></span><b>${x[1]}</b></div>`).join(''):'<p class="em">لسه مفيش مشاركات</p>'};
 function table(){
